@@ -1,0 +1,26 @@
+{
+  "family": "fastapi-neo4j-task",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "256",
+  "memory": "512",
+  "containerDefinitions": [
+    {
+      "name": "fastapi",
+      "image": "276313926502.dkr.ecr.us-east-1.amazonaws.com/fastapi-neo4j-demo:latest",
+      "portMappings": [
+        {
+          "containerPort": 8080,
+          "hostPort": 8080
+        }
+      ],
+      "essential": true,
+      "environment": [
+        { "name": "NEO4J_URI", "value": "neo4j+s://efdde626.databases.neo4j.io" },
+        { "name": "NEO4J_USER", "value": "neo4j" },
+        { "name": "NEO4J_PASSWORD", "value": "hK9QGdpp-LKtoMzgwjmljduboIuv5hSJm3HcjCgPJ1c" }
+      ]
+    }
+  ],
+  "executionRoleArn": "arn:aws:iam::276313926502:role/ecsTaskExecutionRole"
+}

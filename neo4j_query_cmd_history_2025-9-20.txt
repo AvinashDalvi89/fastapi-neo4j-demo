@@ -1,0 +1,715 @@
+MATCH p=()-[:INTEREST_IN]->() RETURN p LIMIT 25;
+
+MATCH p=()-[:FRIEND]->() RETURN p LIMIT 25;
+
+MATCH (n:User) RETURN n LIMIT 25;
+
+// --- constraints (idempotent) ---
+CREATE CONSTRAINT user_name IF NOT EXISTS
+FOR (u:User)
+REQUIRE u.name IS UNIQUE;
+CREATE CONSTRAINT group_name IF NOT EXISTS
+FOR (g:Group)
+REQUIRE g.name IS UNIQUE;
+CREATE CONSTRAINT interest_name IF NOT EXISTS
+FOR (i:Interest)
+REQUIRE i.name IS UNIQUE;
+CREATE CONSTRAINT post_id IF NOT EXISTS
+FOR (p:Post)
+REQUIRE p.id IS UNIQUE;
+
+// --- nodes ---
+UNWIND ['Alice', 'Bob', 'Charlie', 'Diana'] AS uname
+MERGE (:User {name: uname});
+
+UNWIND ['Yoga Enthusiasts', 'Healthy Food Habits'] AS gname
+MERGE (:Group {name: gname});
+
+UNWIND ['Meditation', 'Plant-based Diet'] AS iname
+MERGE (:Interest {name: iname});
+
+MERGE (:Post {id: 'post1', title: 'Healthy Recipes'});
+MERGE (:Post {id: 'post2', title: 'Morning Yoga Routine'});
+
+// --- relationships ---
+// FRIEND (use undirected pattern in queries; store single direction)
+MATCH (a:User {name: 'Alice'}), (b:User {name: 'Bob'})
+MERGE (a)-[:FRIEND]->(b);
+MATCH (b:User {name: 'Bob'}), (c:User {name: 'Charlie'})
+MERGE (b)-[:FRIEND]->(c);
+MATCH (d:User {name: 'Diana'}), (a:User {name: 'Alice'})
+MERGE (d)-[:FRIEND]->(a);
+
+// MEMBER_OF
+MATCH (a:User {name: 'Alice'}), (yg:Group {name: 'Yoga Enthusiasts'})
+MERGE (a)-[:MEMBER_OF]->(yg);
+MATCH (b:User {name: 'Bob'}), (hf:Group {name: 'Healthy Food Habits'})
+MERGE (b)-[:MEMBER_OF]->(hf);
+MATCH (c:User {name: 'Charlie'}), (yg:Group {name: 'Yoga Enthusiasts'})
+MERGE (c)-[:MEMBER_OF]->(yg);
+
+// INTEREST_IN
+MATCH (d:User {name: 'Diana'}), (m:Interest {name: 'Meditation'})
+MERGE (d)-[:INTEREST_IN]->(m);
+MATCH (b:User {name: 'Bob'}), (pbd:Interest {name: 'Plant-based Diet'})
+MERGE (b)-[:INTEREST_IN]->(pbd);
+
+// LIKES
+MATCH (a:User {name: 'Alice'}), (p1:Post {id: 'post1'})
+MERGE (a)-[:LIKES]->(p1);
+MATCH (c:User {name: 'Charlie'}), (p2:Post {id: 'post2'})
+MERGE (c)-[:LIKES]->(p2);
+
+// --- constraints (idempotent) ---
+CREATE CONSTRAINT user_name IF NOT EXISTS
+FOR (u:User)
+REQUIRE u.name IS UNIQUE;
+CREATE CONSTRAINT group_name IF NOT EXISTS
+FOR (g:Group)
+REQUIRE g.name IS UNIQUE;
+CREATE CONSTRAINT interest_name IF NOT EXISTS
+FOR (i:Interest)
+REQUIRE i.name IS UNIQUE;
+CREATE CONSTRAINT post_id IF NOT EXISTS
+FOR (p:Post)
+REQUIRE p.id IS UNIQUE;
+
+// --- nodes ---
+UNWIND ['Alice', 'Bob', 'Charlie', 'Diana'] AS uname
+MERGE (:User {name: uname});
+
+UNWIND ['Yoga Enthusiasts', 'Healthy Food Habits'] AS gname
+MERGE (:Group {name: gname});
+
+UNWIND ['Meditation', 'Plant-based Diet'] AS iname
+MERGE (:Interest {name: iname});
+
+MERGE (:Post {id: 'post1', title: 'Healthy Recipes'});
+MERGE (:Post {id: 'post2', title: 'Morning Yoga Routine'});
+
+// --- relationships ---
+// FRIEND (use undirected pattern in queries; store single direction)
+MATCH (a:User {name: 'Alice'}), (b:User {name: 'Bob'})
+MERGE (a)-[:FRIEND]->(b);
+MATCH (b:User {name: 'Bob'}), (c:User {name: 'Charlie'})
+MERGE (b)-[:FRIEND]->(c);
+MATCH (d:User {name: 'Diana'}), (a:User {name: 'Alice'})
+MERGE (d)-[:FRIEND]->(a);
+
+// MEMBER_OF
+MATCH (a:User {name: 'Alice'}), (yg:Group {name: 'Yoga Enthusiasts'})
+MERGE (a)-[:MEMBER_OF]->(yg);
+MATCH (b:User {name: 'Bob'}), (hf:Group {name: 'Healthy Food Habits'})
+MERGE (b)-[:MEMBER_OF]->(hf);
+MATCH (c:User {name: 'Charlie'}), (yg:Group {name: 'Yoga Enthusiasts'})
+MERGE (c)-[:MEMBER_OF]->(yg);
+
+// INTEREST_IN
+MATCH (d:User {name: 'Diana'}), (m:Interest {name: 'Meditation'})
+MERGE (d)-[:INTEREST_IN]->(m);
+MATCH (b:User {name: 'Bob'}), (pbd:Interest {name: 'Plant-based Diet'})
+MERGE (b)-[:INTEREST_IN]->(pbd);
+
+// LIKES
+MATCH (a:User {name: 'Alice'}), (p1:Post {id: 'post1'})
+MERGE (a)-[:LIKES]->(p1);
+MATCH (c:User {name: 'Charlie'}), (p2:Post {id: 'post2'})
+MERGE (c)-[:LIKES]->(p2);
+
+MATCH (n:Post) RETURN n LIMIT 25;
+
+// Users
+UNWIND [
+  {name:'Alice',  city:'Bengaluru', country:'IN'},
+  {name:'Bob',    city:'Bengaluru', country:'IN'},
+  {name:'Charlie',city:'Mumbai',    country:'IN'},
+  {name:'Diana',  city:'Pune',      country:'IN'},
+  {name:'Eve',    city:'Bengaluru', country:'IN'},
+  {name:'Frank',  city:'Hyderabad', country:'IN'},
+  {name:'Grace',  city:'Delhi',     country:'IN'},
+  {name:'Heidi',  city:'Bengaluru', country:'IN'},
+  {name:'Ivan',   city:'Chennai',   country:'IN'},
+  {name:'Judy',   city:'Bengaluru', country:'IN'}
+] AS u
+MERGE (:User {name:u.name, city:u.city, country:u.country, createdAt:datetime()});
+
+// Groups
+UNWIND ['AWSUG-BLR','ContainersClub','HealthcareBuilders','GraphNerds'] AS g
+MERGE (:Group {name:g});
+
+// Interests
+UNWIND ['aws','neo4j','containers','python','cost-optimization','healthcare','genai'] AS i
+MERGE (:Interest {name:i});
+
+// Companies
+UNWIND ['NuShift','Neo4j','AcmeHealth','StartX'] AS c
+MERGE (:Company {name:c});
+
+// Friend edges (undirected: create both directions)
+WITH [
+ ['Alice','Bob'],['Alice','Eve'],['Alice','Heidi'],
+ ['Bob','Charlie'],['Bob','Diana'],['Bob','Eve'],
+ ['Charlie','Grace'],['Charlie','Frank'],
+ ['Diana','Eve'],['Eve','Heidi'],['Heidi','Judy'],
+ ['Frank','Ivan'],['Grace','Judy']
+] AS pairs
+UNWIND pairs AS p
+MATCH (a:User{name:p[0]}),(b:User{name:p[1]})
+MERGE (a)-[:FRIEND {since:date('2024-01-01')}]->(b)
+MERGE (b)-[:FRIEND {since:date('2024-01-01')}]->(a);
+
+// Follows (directed)
+WITH [
+ ['Alice','Charlie'],['Alice','Diana'],
+ ['Bob','Heidi'],['Eve','Grace'],['Judy','Alice']
+] AS follows
+UNWIND follows AS f
+MATCH (u1:User{name:f[0]}),(u2:User{name:f[1]})
+MERGE (u1)-[:FOLLOWS]->(u2);
+
+// Memberships
+WITH [
+ ['Alice','AWSUG-BLR'],['Alice','ContainersClub'],['Bob','AWSUG-BLR'],
+ ['Bob','GraphNerds'],['Charlie','GraphNerds'],['Diana','ContainersClub'],
+ ['Eve','HealthcareBuilders'],['Heidi','AWSUG-BLR'],['Judy','HealthcareBuilders']
+] AS m
+UNWIND m AS row
+MATCH (u:User{name:row[0]}),(g:Group{name:row[1]})
+MERGE (u)-[:MEMBER_OF]->(g);
+
+// Interests
+WITH [
+ ['Alice','aws'],['Alice','containers'],['Alice','cost-optimization'],
+ ['Bob','aws'],['Bob','neo4j'],['Charlie','neo4j'],
+ ['Diana','containers'],['Eve','healthcare'],['Heidi','aws'],['Judy','genai']
+] AS ints
+UNWIND ints AS it
+MATCH (u:User{name:it[0]}),(i:Interest{name:it[1]})
+MERGE (u)-[:INTEREST_IN]->(i);
+
+// Employment
+WITH [
+ ['Alice','NuShift'],['Bob','Neo4j'],['Eve','AcmeHealth'],['Judy','StartX']
+] AS jobs
+UNWIND jobs AS j
+MATCH (u:User{name:j[0]}),(c:Company{name:j[1]})
+MERGE (u)-[:WORKS_AT]->(c);
+
+// Posts & interactions
+UNWIND range(1,6) AS pid
+CREATE (:Post {id:pid, createdAt:datetime()});
+
+MATCH (a:User{name:'Alice'}),(p:Post{id:1}) MERGE (a)-[:POSTED]->(p);
+MATCH (b:User{name:'Bob'}),(p:Post{id:2}) MERGE (b)-[:POSTED]->(p);
+MATCH (c:User{name:'Charlie'}),(p:Post{id:3}) MERGE (c)-[:POSTED]->(p);
+
+MATCH (e:User{name:'Eve'}),(p:Post{id:1}) MERGE (e)-[:LIKES]->(p);
+MATCH (h:User{name:'Heidi'}),(p:Post{id:2}) MERGE (h)-[:LIKES]->(p);
+MATCH (j:User{name:'Judy'}),(p:Post{id:3}) MERGE (j)-[:LIKES]->(p);
+
+CREATE CONSTRAINT user_name IF NOT EXISTS FOR (u:User) REQUIRE u.name IS UNIQUE;
+CREATE INDEX user_city IF NOT EXISTS FOR (u:User) ON (u.city);
+CREATE INDEX group_name IF NOT EXISTS FOR (g:Group) ON (g.name);
+CREATE INDEX interest_name IF NOT EXISTS FOR (i:Interest) ON (i.name);
+CREATE INDEX post_id IF NOT EXISTS FOR (p:Post) ON (p.id);
+
+MATCH (n:User) RETURN n LIMIT 25;
+
+CREATE CONSTRAINT user_name IF NOT EXISTS FOR (u:User) REQUIRE u.name IS UNIQUE;
+CREATE INDEX user_city IF NOT EXISTS FOR (u:User) ON (u.city);
+CREATE INDEX group_name IF NOT EXISTS FOR (g:Group) ON (g.name);
+CREATE INDEX interest_name IF NOT EXISTS FOR (i:Interest) ON (i.name);
+CREATE INDEX post_id IF NOT EXISTS FOR (p:Post) ON (p.id);
+
+WITH 500 AS N,
+     ['Bengaluru','Mumbai','Pune','Hyderabad','Delhi','Chennai'] AS cities,
+     ['aws','neo4j','containers','python','cost-optimization','healthcare','genai'] AS ints
+
+// Create Users
+UNWIND range(1,N) AS i
+MERGE (u:User {name:'User'+toString(i)})
+SET u.city = cities[toInteger(rand()*size(cities))],
+    u.country = 'IN'
+
+// Create Groups and Interests
+WITH N, cities, ints
+UNWIND range(1,toInteger(round(N*0.2))) AS g
+MERGE (:Group {name:'Group'+toString(g)})
+
+WITH N, cities, ints
+UNWIND range(1,toInteger(round(N*0.3))) AS k
+MERGE (:Interest {name:ints[toInteger(rand()*size(ints))]})
+
+// Create Relationships
+WITH N
+MATCH (u1:User), (u2:User)
+WHERE id(u1) < id(u2) AND rand() < 0.005
+MERGE (u1)-[:FRIEND]->(u2)
+MERGE (u2)-[:FRIEND]->(u1)
+
+WITH N
+MATCH (u:User),(g:Group)
+WHERE rand() < 0.02
+MERGE (u)-[:MEMBER_OF]->(g)
+
+WITH N
+MATCH (u:User),(i:Interest)
+WHERE rand() < 0.08
+MERGE (u)-[:INTEREST_IN]->(i);
+
+WITH 500 AS N,
+     ['Bengaluru','Mumbai','Pune','Hyderabad','Delhi','Chennai'] AS cities,
+     ['aws','neo4j','containers','python','cost-optimization','healthcare','genai'] AS ints
+
+// Create Users
+UNWIND range(1,N) AS i
+MERGE (u:User {name:'User'+toString(i)})
+SET u.city = cities[toInteger(rand()*size(cities))],
+    u.country = 'IN'
+
+// Create Groups and Interests
+WITH N, cities, ints
+UNWIND range(1,round(N*0.2)) AS g
+MERGE (:Group {name:'Group'+toString(g)})
+
+WITH N, cities, ints
+UNWIND range(1,round(N*0.3)) AS k
+MERGE (:Interest {name:ints[toInteger(rand()*size(ints))]})
+
+// Create Relationships
+WITH N
+MATCH (u1:User), (u2:User)
+WHERE id(u1) < id(u2) AND rand() < 0.005
+MERGE (u1)-[:FRIEND]->(u2)
+MERGE (u2)-[:FRIEND]->(u1)
+
+WITH N
+MATCH (u:User),(g:Group)
+WHERE rand() < 0.02
+MERGE (u)-[:MEMBER_OF]->(g)
+
+WITH N
+MATCH (u:User),(i:Interest)
+WHERE rand() < 0.08
+MERGE (u)-[:INTEREST_IN]->(i);
+
+MATCH (n:User) RETURN n LIMIT 25;
+
+WITH 500 AS N,
+     ['Bengaluru','Mumbai','Pune','Hyderabad','Delhi','Chennai'] AS cities,
+     ['aws','neo4j','containers','python','cost-optimization','healthcare','genai'] AS ints
+UNWIND range(1,N) AS i
+MERGE (u:User {name:'User'+toString(i)})
+SET u.city = cities[toInteger(rand()*size(cities))],
+    u.country = 'IN';
+
+UNWIND range(1,round(N*0.2)) AS g
+MERGE (:Group {name:'Group'+toString(g)});
+
+UNWIND range(1,round(N*0.3)) AS k
+MERGE (:Interest {name:ints[toInteger(rand()*size(ints))]});
+
+// random FRIEND edges
+MATCH (u1:User),(u2:User)
+WHERE id(u1) < id(u2) AND rand() < 0.005
+MERGE (u1)-[:FRIEND]->(u2)
+MERGE (u2)-[:FRIEND]->(u1);
+
+// random MEMBERSHIPS
+MATCH (u:User),(g:Group)
+WHERE rand() < 0.02
+MERGE (u)-[:MEMBER_OF]->(g);
+
+// random INTERESTS
+MATCH (u:User),(i:Interest)
+WHERE rand() < 0.08
+MERGE (u)-[:INTEREST_IN]->(i);
+
+// Param: $username
+MATCH (me:User {name:$username})
+
+// 1) Candidate users reachable within 2 hops via FRIEND (but not me or direct friends)
+MATCH (me)-[:FRIEND]->(:User)-[:FRIEND]->(cand:User)
+WHERE me <> cand AND NOT (me)-[:FRIEND]->(cand)
+WITH me, cand, count(*) AS mutualFriends
+
+// 2) Shared groups
+OPTIONAL MATCH (me)-[:MEMBER_OF]->(g:Group)<-[:MEMBER_OF]-(cand)
+WITH me, cand, mutualFriends, count(DISTINCT g) AS sharedGroups
+
+// 3) Shared interests
+OPTIONAL MATCH (me)-[:INTEREST_IN]->(i:Interest)<-[:INTEREST_IN]-(cand)
+WITH me, cand, mutualFriends, sharedGroups, count(DISTINCT i) AS sharedInterests
+
+// 4) Same city boost
+WITH me, cand, mutualFriends, sharedGroups, sharedInterests,
+     CASE WHEN me.city = cand.city THEN 1 ELSE 0 END AS sameCity
+
+// 5) Interaction-based signals: has cand liked posts by me or my friends?
+OPTIONAL MATCH (me)-[:POSTED]->(p:Post)<-[:LIKES]-(cand)
+WITH me, cand, mutualFriends, sharedGroups, sharedInterests, sameCity,
+     count(DISTINCT p) AS likedMyPosts
+
+OPTIONAL MATCH (me)-[:FRIEND]->(mf:User)-[:POSTED]->(p2:Post)<-[:LIKES]-(cand)
+WITH me, cand, mutualFriends, sharedGroups, sharedInterests, sameCity, likedMyPosts,
+     count(DISTINCT p2) AS likedFriendsPosts
+
+// Final score (tune weights)
+WITH cand,
+     mutualFriends*3 + sharedGroups*2 + sharedInterests*2 + sameCity*1 +
+     CASE WHEN likedMyPosts > 0 THEN 2 ELSE 0 END +
+     CASE WHEN likedFriendsPosts > 0 THEN 1 ELSE 0 END AS score
+RETURN cand.name AS user, score
+ORDER BY score DESC, user
+LIMIT 10;
+
+// Users
+UNWIND [
+  {name:'Alice',  city:'Bengaluru', country:'IN'},
+  {name:'Bob',    city:'Bengaluru', country:'IN'},
+  {name:'Charlie',city:'Mumbai',    country:'IN'},
+  {name:'Diana',  city:'Pune',      country:'IN'},
+  {name:'Eve',    city:'Bengaluru', country:'IN'},
+  {name:'Frank',  city:'Hyderabad', country:'IN'},
+  {name:'Grace',  city:'Delhi',     country:'IN'},
+  {name:'Heidi',  city:'Bengaluru', country:'IN'},
+  {name:'Ivan',   city:'Chennai',   country:'IN'},
+  {name:'Judy',   city:'Bengaluru', country:'IN'}
+] AS u
+MERGE (:User {name:u.name, city:u.city, country:u.country, createdAt:datetime()});
+
+// Groups
+UNWIND ['AWSUG-BLR','ContainersClub','HealthcareBuilders','GraphNerds'] AS g
+MERGE (:Group {name:g});
+
+// Interests
+UNWIND ['aws','neo4j','containers','python','cost-optimization','healthcare','genai'] AS i
+MERGE (:Interest {name:i});
+
+// Companies
+UNWIND ['NuShift','Neo4j','AcmeHealth','StartX'] AS c
+MERGE (:Company {name:c});
+
+// Friend edges (undirected: create both directions)
+WITH [
+ ['Alice','Bob'],['Alice','Eve'],['Alice','Heidi'],
+ ['Bob','Charlie'],['Bob','Diana'],['Bob','Eve'],
+ ['Charlie','Grace'],['Charlie','Frank'],
+ ['Diana','Eve'],['Eve','Heidi'],['Heidi','Judy'],
+ ['Frank','Ivan'],['Grace','Judy']
+] AS pairs
+UNWIND pairs AS p
+MATCH (a:User{name:p[0]}),(b:User{name:p[1]})
+MERGE (a)-[:FRIEND {since:date('2024-01-01')}]->(b)
+MERGE (b)-[:FRIEND {since:date('2024-01-01')}]->(a);
+
+// Follows (directed)
+WITH [
+ ['Alice','Charlie'],['Alice','Diana'],
+ ['Bob','Heidi'],['Eve','Grace'],['Judy','Alice']
+] AS follows
+UNWIND follows AS f
+MATCH (u1:User{name:f[0]}),(u2:User{name:f[1]})
+MERGE (u1)-[:FOLLOWS]->(u2);
+
+// Memberships
+WITH [
+ ['Alice','AWSUG-BLR'],['Alice','ContainersClub'],['Bob','AWSUG-BLR'],
+ ['Bob','GraphNerds'],['Charlie','GraphNerds'],['Diana','ContainersClub'],
+ ['Eve','HealthcareBuilders'],['Heidi','AWSUG-BLR'],['Judy','HealthcareBuilders']
+] AS m
+UNWIND m AS row
+MATCH (u:User{name:row[0]}),(g:Group{name:row[1]})
+MERGE (u)-[:MEMBER_OF]->(g);
+
+// Interests
+WITH [
+ ['Alice','aws'],['Alice','containers'],['Alice','cost-optimization'],
+ ['Bob','aws'],['Bob','neo4j'],['Charlie','neo4j'],
+ ['Diana','containers'],['Eve','healthcare'],['Heidi','aws'],['Judy','genai']
+] AS ints
+UNWIND ints AS it
+MATCH (u:User{name:it[0]}),(i:Interest{name:it[1]})
+MERGE (u)-[:INTEREST_IN]->(i);
+
+// Employment
+WITH [
+ ['Alice','NuShift'],['Bob','Neo4j'],['Eve','AcmeHealth'],['Judy','StartX']
+] AS jobs
+UNWIND jobs AS j
+MATCH (u:User{name:j[0]}),(c:Company{name:j[1]})
+MERGE (u)-[:WORKS_AT]->(c);
+
+// Posts & interactions
+UNWIND range(1,6) AS pid
+CREATE (:Post {id:pid, createdAt:datetime()});
+
+MATCH (a:User{name:'Alice'}),(p:Post{id:1}) MERGE (a)-[:POSTED]->(p);
+MATCH (b:User{name:'Bob'}),(p:Post{id:2}) MERGE (b)-[:POSTED]->(p);
+MATCH (c:User{name:'Charlie'}),(p:Post{id:3}) MERGE (c)-[:POSTED]->(p);
+
+MATCH (e:User{name:'Eve'}),(p:Post{id:1}) MERGE (e)-[:LIKES]->(p);
+MATCH (h:User{name:'Heidi'}),(p:Post{id:2}) MERGE (h)-[:LIKES]->(p);
+MATCH (j:User{name:'Judy'}),(p:Post{id:3}) MERGE (j)-[:LIKES]->(p);
+
+MATCH (n:User) RETURN n LIMIT 25;
+
+MATCH (n)
+DETACH DELETE n;
+
+/ Groups
+UNWIND ['AWSUG-BLR','ContainersClub','HealthcareBuilders','GraphNerds'] AS g
+MERGE (:Group {name:g});
+
+// Interests
+UNWIND ['aws','neo4j','containers','python','cost-optimization','healthcare','genai'] AS i
+MERGE (:Interest {name:i});
+
+// Companies
+UNWIND ['NuShift','Neo4j','AcmeHealth','StartX'] AS c
+MERGE (:Company {name:c});
+
+// Friend edges (undirected: create both directions)
+WITH [
+ ['Alice','Bob'],['Alice','Eve'],['Alice','Heidi'],
+ ['Bob','Charlie'],['Bob','Diana'],['Bob','Eve'],
+ ['Charlie','Grace'],['Charlie','Frank'],
+ ['Diana','Eve'],['Eve','Heidi'],['Heidi','Judy'],
+ ['Frank','Ivan'],['Grace','Judy']
+] AS pairs
+UNWIND pairs AS p
+MATCH (a:User{name:p[0]}),(b:User{name:p[1]})
+MERGE (a)-[:FRIEND {since:date('2024-01-01')}]->(b)
+MERGE (b)-[:FRIEND {since:date('2024-01-01')}]->(a);
+
+// Follows (directed)
+WITH [
+ ['Alice','Charlie'],['Alice','Diana'],
+ ['Bob','Heidi'],['Eve','Grace'],['Judy','Alice']
+] AS follows
+UNWIND follows AS f
+MATCH (u1:User{name:f[0]}),(u2:User{name:f[1]})
+MERGE (u1)-[:FOLLOWS]->(u2);
+
+// Memberships
+WITH [
+ ['Alice','AWSUG-BLR'],['Alice','ContainersClub'],['Bob','AWSUG-BLR'],
+ ['Bob','GraphNerds'],['Charlie','GraphNerds'],['Diana','ContainersClub'],
+ ['Eve','HealthcareBuilders'],['Heidi','AWSUG-BLR'],['Judy','HealthcareBuilders']
+] AS m
+UNWIND m AS row
+MATCH (u:User{name:row[0]}),(g:Group{name:row[1]})
+MERGE (u)-[:MEMBER_OF]->(g);
+
+// Interests
+WITH [
+ ['Alice','aws'],['Alice','containers'],['Alice','cost-optimization'],
+ ['Bob','aws'],['Bob','neo4j'],['Charlie','neo4j'],
+ ['Diana','containers'],['Eve','healthcare'],['Heidi','aws'],['Judy','genai']
+] AS ints
+UNWIND ints AS it
+MATCH (u:User{name:it[0]}),(i:Interest{name:it[1]})
+MERGE (u)-[:INTEREST_IN]->(i);
+
+// Employment
+WITH [
+ ['Alice','NuShift'],['Bob','Neo4j'],['Eve','AcmeHealth'],['Judy','StartX']
+] AS jobs
+UNWIND jobs AS j
+MATCH (u:User{name:j[0]}),(c:Company{name:j[1]})
+MERGE (u)-[:WORKS_AT]->(c);
+
+// Posts & interactions
+UNWIND range(1,6) AS pid
+CREATE (:Post {id:pid, createdAt:datetime()});
+
+MATCH (a:User{name:'Alice'}),(p:Post{id:1}) MERGE (a)-[:POSTED]->(p);
+MATCH (b:User{name:'Bob'}),(p:Post{id:2}) MERGE (b)-[:POSTED]->(p);
+MATCH (c:User{name:'Charlie'}),(p:Post{id:3}) MERGE (c)-[:POSTED]->(p);
+
+MATCH (e:User{name:'Eve'}),(p:Post{id:1}) MERGE (e)-[:LIKES]->(p);
+MATCH (h:User{name:'Heidi'}),(p:Post{id:2}) MERGE (h)-[:LIKES]->(p);
+MATCH (j:User{name:'Judy'}),(p:Post{id:3}) MERGE (j)-[:LIKES]->(p);
+
+MATCH (n:Interest) RETURN n LIMIT 25;
+
+MATCH (n) RETURN n LIMIT 25;
+
+MATCH (n) RETURN n LIMIT 25;
+
+MATCH (n:Interest) RETURN n LIMIT 25;
+
+MATCH (n:Interest) RETURN n LIMIT 25;
+
+MATCH (n:Group) RETURN n LIMIT 25;
+
+MATCH (n:Interest) RETURN n LIMIT 25;
+
+MATCH (n:User) RETURN n LIMIT 25;
+
+MATCH (n:Group) RETURN n LIMIT 25;
+
+MATCH (n:Interest) RETURN n LIMIT 25;
+
+MATCH (n:Post) RETURN n LIMIT 25;
+
+// Param: $username
+MATCH (me:User {name:$username})
+
+// 1) Candidate users reachable within 2 hops via FRIEND (but not me or direct friends)
+MATCH (me)-[:FRIEND]->(:User)-[:FRIEND]->(cand:User)
+WHERE me <> cand AND NOT (me)-[:FRIEND]->(cand)
+WITH me, cand, count(*) AS mutualFriends
+
+// 2) Shared groups
+OPTIONAL MATCH (me)-[:MEMBER_OF]->(g:Group)<-[:MEMBER_OF]-(cand)
+WITH me, cand, mutualFriends, count(DISTINCT g) AS sharedGroups
+
+// 3) Shared interests
+OPTIONAL MATCH (me)-[:INTEREST_IN]->(i:Interest)<-[:INTEREST_IN]-(cand)
+WITH me, cand, mutualFriends, sharedGroups, count(DISTINCT i) AS sharedInterests
+
+// 4) Same city boost
+WITH me, cand, mutualFriends, sharedGroups, sharedInterests,
+     CASE WHEN me.city = cand.city THEN 1 ELSE 0 END AS sameCity
+
+// 5) Interaction-based signals: has cand liked posts by me or my friends?
+OPTIONAL MATCH (me)-[:POSTED]->(p:Post)<-[:LIKES]-(cand)
+WITH me, cand, mutualFriends, sharedGroups, sharedInterests, sameCity,
+     count(DISTINCT p) AS likedMyPosts
+
+OPTIONAL MATCH (me)-[:FRIEND]->(mf:User)-[:POSTED]->(p2:Post)<-[:LIKES]-(cand)
+WITH me, cand, mutualFriends, sharedGroups, sharedInterests, sameCity, likedMyPosts,
+     count(DISTINCT p2) AS likedFriendsPosts
+
+// Final score (tune weights)
+WITH cand,
+     mutualFriends*3 + sharedGroups*2 + sharedInterests*2 + sameCity*1 +
+     CASE WHEN likedMyPosts > 0 THEN 2 ELSE 0 END +
+     CASE WHEN likedFriendsPosts > 0 THEN 1 ELSE 0 END AS score
+RETURN cand.name AS user, score
+ORDER BY score DESC, user
+LIMIT 10;
+
+// Users
+UNWIND [
+  {name:'Alice',  city:'Bengaluru', country:'IN'},
+  {name:'Bob',    city:'Bengaluru', country:'IN'},
+  {name:'Charlie',city:'Mumbai',    country:'IN'},
+  {name:'Diana',  city:'Pune',      country:'IN'},
+  {name:'Eve',    city:'Bengaluru', country:'IN'},
+  {name:'Frank',  city:'Hyderabad', country:'IN'},
+  {name:'Grace',  city:'Delhi',     country:'IN'},
+  {name:'Heidi',  city:'Bengaluru', country:'IN'},
+  {name:'Ivan',   city:'Chennai',   country:'IN'},
+  {name:'Judy',   city:'Bengaluru', country:'IN'}
+] AS u
+MERGE (:User {name:u.name, city:u.city, country:u.country, createdAt:datetime()});
+
+MATCH (n:User)
+DETACH DELETE n;
+
+MATCH (n:User) RETURN n LIMIT 25;
+
+DELETE User;
+
+MATCH (n:User) RETURN n LIMIT 25;
+
+// Users
+UNWIND [
+  {name:'Alice',  city:'Bengaluru', country:'IN'},
+  {name:'Bob',    city:'Bengaluru', country:'IN'},
+  {name:'Charlie',city:'Mumbai',    country:'IN'},
+  {name:'Diana',  city:'Pune',      country:'IN'},
+  {name:'Eve',    city:'Bengaluru', country:'IN'},
+  {name:'Frank',  city:'Hyderabad', country:'IN'},
+  {name:'Grace',  city:'Delhi',     country:'IN'},
+  {name:'Heidi',  city:'Bengaluru', country:'IN'},
+  {name:'Ivan',   city:'Chennai',   country:'IN'},
+  {name:'Judy',   city:'Bengaluru', country:'IN'}
+] AS u
+MERGE (:User {name:u.name, city:u.city, country:u.country, createdAt:datetime()});
+
+// Groups
+UNWIND ['AWSUG-BLR','ContainersClub','HealthcareBuilders','GraphNerds'] AS g
+MERGE (:Group {name:g});
+
+// Interests
+UNWIND ['aws','neo4j','containers','python','cost-optimization','healthcare','genai'] AS i
+MERGE (:Interest {name:i});
+
+// Companies
+UNWIND ['NuShift','Neo4j','AcmeHealth','StartX'] AS c
+MERGE (:Company {name:c});
+
+// Friend edges (undirected: create both directions)
+WITH [
+ ['Alice','Bob'],['Alice','Eve'],['Alice','Heidi'],
+ ['Bob','Charlie'],['Bob','Diana'],['Bob','Eve'],
+ ['Charlie','Grace'],['Charlie','Frank'],
+ ['Diana','Eve'],['Eve','Heidi'],['Heidi','Judy'],
+ ['Frank','Ivan'],['Grace','Judy']
+] AS pairs
+UNWIND pairs AS p
+MATCH (a:User{name:p[0]}),(b:User{name:p[1]})
+MERGE (a)-[:FRIEND {since:date('2024-01-01')}]->(b)
+MERGE (b)-[:FRIEND {since:date('2024-01-01')}]->(a);
+
+// Follows (directed)
+WITH [
+ ['Alice','Charlie'],['Alice','Diana'],
+ ['Bob','Heidi'],['Eve','Grace'],['Judy','Alice']
+] AS follows
+UNWIND follows AS f
+MATCH (u1:User{name:f[0]}),(u2:User{name:f[1]})
+MERGE (u1)-[:FOLLOWS]->(u2);
+
+// Memberships
+WITH [
+ ['Alice','AWSUG-BLR'],['Alice','ContainersClub'],['Bob','AWSUG-BLR'],
+ ['Bob','GraphNerds'],['Charlie','GraphNerds'],['Diana','ContainersClub'],
+ ['Eve','HealthcareBuilders'],['Heidi','AWSUG-BLR'],['Judy','HealthcareBuilders']
+] AS m
+UNWIND m AS row
+MATCH (u:User{name:row[0]}),(g:Group{name:row[1]})
+MERGE (u)-[:MEMBER_OF]->(g);
+
+// Interests
+WITH [
+ ['Alice','aws'],['Alice','containers'],['Alice','cost-optimization'],
+ ['Bob','aws'],['Bob','neo4j'],['Charlie','neo4j'],
+ ['Diana','containers'],['Eve','healthcare'],['Heidi','aws'],['Judy','genai']
+] AS ints
+UNWIND ints AS it
+MATCH (u:User{name:it[0]}),(i:Interest{name:it[1]})
+MERGE (u)-[:INTEREST_IN]->(i);
+
+// Employment
+WITH [
+ ['Alice','NuShift'],['Bob','Neo4j'],['Eve','AcmeHealth'],['Judy','StartX']
+] AS jobs
+UNWIND jobs AS j
+MATCH (u:User{name:j[0]}),(c:Company{name:j[1]})
+MERGE (u)-[:WORKS_AT]->(c);
+
+// Posts & interactions
+UNWIND range(1,6) AS pid
+CREATE (:Post {id:pid, createdAt:datetime()});
+
+MATCH (a:User{name:'Alice'}),(p:Post{id:1}) MERGE (a)-[:POSTED]->(p);
+MATCH (b:User{name:'Bob'}),(p:Post{id:2}) MERGE (b)-[:POSTED]->(p);
+MATCH (c:User{name:'Charlie'}),(p:Post{id:3}) MERGE (c)-[:POSTED]->(p);
+
+MATCH (e:User{name:'Eve'}),(p:Post{id:1}) MERGE (e)-[:LIKES]->(p);
+MATCH (h:User{name:'Heidi'}),(p:Post{id:2}) MERGE (h)-[:LIKES]->(p);
+MATCH (j:User{name:'Judy'}),(p:Post{id:3}) MERGE (j)-[:LIKES]->(p);
+
+CREATE CONSTRAINT user_name IF NOT EXISTS FOR (u:User) REQUIRE u.name IS UNIQUE;
+CREATE INDEX user_city IF NOT EXISTS FOR (u:User) ON (u.city);
+CREATE INDEX group_name IF NOT EXISTS FOR (g:Group) ON (g.name);
+CREATE INDEX interest_name IF NOT EXISTS FOR (i:Interest) ON (i.name);
+CREATE INDEX post_id IF NOT EXISTS FOR (p:Post) ON (p.id);
+
+CREATE (a:User {name:'Alice'})-[:FRIEND]->(b:User {name:'Bob'}),
+       (b)-[:FRIEND]->(c:User {name:'Charlie'}),
+       (b)-[:FRIEND]->(d:User {name:'David'});
